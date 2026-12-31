@@ -1,57 +1,45 @@
 import { createSlice } from "@reduxjs/toolkit";
 
-// Fungsi untuk menyimpan data di cookie
-const setCookie = (name, value, days) => {
-    const expires = new Date(Date.now() + days * 24 * 60 * 60 * 1000).toUTCString();
-    document.cookie = `${name}=${value}; expires=${expires}; path=/; Secure; SameSite=Strict`;
-};
+const STORAGE_KEY = "auth";
+const EMPTY = { user: null, admin: null, token: null, expired: false };
 
-// Fungsi untuk mendapatkan data dari cookie
-const getCookie = (name) => {
-    const cookieString = document.cookie.split(';').find(cookie => cookie.trim().startsWith(`${name}=`));
-    return cookieString ? cookieString.split('=')[1] : null;
-};
+const publicFields = (account) =>
+    account ? { _id: account._id, name: account.name, email: account.email } : null;
 
-// Fungsi untuk memuat data dari localStorage
-const loadUserFromLocalStorage = () => {
+// Versi lama menyimpan hash password di sini, jadi hanya kolom yang perlu yang dibaca.
+const load = () => {
     try {
-        const serializedState = localStorage.getItem("auth");
-        if (!serializedState) return { user: null, admin: null, token: null };
-        return JSON.parse(serializedState);
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+        if (!saved?.token) return EMPTY;
+        const state = { user: publicFields(saved.user), admin: publicFields(saved.admin), token: saved.token };
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        return { ...state, expired: false };
     } catch {
-        return { user: null, admin: null, token: null };
+        return EMPTY;
     }
 };
 
-const initialState = loadUserFromLocalStorage();
-
 const authSlice = createSlice({
     name: "auth",
-    initialState,
+    initialState: load,
     reducers: {
-        setUser(state, action) {
-            state.user = action.payload.user;
-            state.admin = null;
-            state.token = action.payload.token || null; // Simpan token jika ada
-            localStorage.setItem("auth", JSON.stringify(state));
-            setCookie("token", state.token, 7); // Simpan token di cookie
+        signedIn: (state, { payload }) => {
+            const next = {
+                user: publicFields(payload.user),
+                admin: publicFields(payload.admin),
+                token: payload.token,
+            };
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+            return { ...next, expired: false };
         },
-        setAdmin(state, action) {
-            state.admin = action.payload.admin;
-            state.user = null;
-            state.token = action.payload.token || null; // Simpan token jika ada
-            localStorage.setItem("auth", JSON.stringify(state));
-            setCookie("token", state.token, 7); // Simpan token di cookie
-        },
-        logout(state) {
-            state.user = null;
-            state.admin = null;
-            state.token = null;
-            localStorage.removeItem("auth");
+        logout: (state, { payload }) => {
+            localStorage.removeItem(STORAGE_KEY);
+            // Cookie dari versi lama
             document.cookie = "token=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;";
+            return { ...EMPTY, expired: Boolean(payload?.expired) };
         },
     },
 });
 
-export const { setUser, setAdmin, logout } = authSlice.actions;
+export const { signedIn, logout } = authSlice.actions;
 export default authSlice.reducer;

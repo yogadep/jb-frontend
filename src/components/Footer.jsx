@@ -1,75 +1,66 @@
-import React from "react";
-import { FaInstagram, FaWhatsapp, FaEnvelope, FaMapMarkerAlt } from "react-icons/fa";
-import logo from "../assets/jibo.jpg";
-import { motion } from "framer-motion";
+import { useRef } from 'react';
+import { useInView } from 'motion/react';
+import { FaEnvelope, FaInstagram, FaMapMarkerAlt, FaWhatsapp } from 'react-icons/fa';
+import { useSelector } from 'react-redux';
+import { EMAIL, INSTAGRAM, MAPS, STUDIO_PHONE } from '../data/contact.js';
+import { useLanguage } from '../i18n/useLanguage.js';
+import { waLink } from '../utility/whatsapp.js';
+import { Go } from './Go';
+import { LETTERS } from './logoPaths.js';
+
+const PAGES = [
+    { to: '/', key: 'nav.home' },
+    { to: '/products', key: 'nav.product' },
+    { to: '/about-us', key: 'nav.about' },
+    { to: '/company', key: 'nav.company' },
+    { to: '/contact-us', key: 'nav.contact' },
+];
 
 const Footer = () => {
+    const { t } = useLanguage();
+    const { admin, user } = useSelector((state) => state.auth);
+    const logoRef = useRef(null);
+    const seen = useInView(logoRef, { once: true, amount: 0.35 });
+    const social = [
+        { href: `mailto:${EMAIL}`, label: t('contact.mail'), icon: FaEnvelope },
+        { href: INSTAGRAM, label: t('contact.instagram'), icon: FaInstagram },
+        { href: waLink(STUDIO_PHONE, t('wa.price')), label: t('contact.whatsapp'), icon: FaWhatsapp },
+        { href: MAPS, label: t('contact.maps'), icon: FaMapMarkerAlt },
+    ];
+
     return (
-        <div className="py-8 md:py-10 bg-blackcolor">
-            <motion.div
-                className="text-whitecolor flex flex-col items-center justify-center gap-8 text-xl lg:text-2xl"
-                initial={{ opacity: 0, y: 100 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                transition={{ duration: 1.5 }}>
-                {/* Logo */}
-                <img
-                    src={logo}
-                    alt="logo"
-                    className="w-52"
-                />
-                {/* Kontak */}
-                <motion.div
-                    className="text-center"
-                    initial={{ opacity: 0, y: 100 }}
-                    whileInView={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 2 }}>
-                    <a href="tel:+6285810007180" className="block">
-                        0858-1000-7180
-                    </a>
-                    <a href="mailto:jibounlimited@gmail.com" className="block">
-                        jibounlimited@gmail.com
-                    </a>
-                </motion.div>
-                {/* Garis Pemisah */}
-                <span
-                    className="border-b w-40 opacity-50"
-                    initial={{ opacity: 0, y: 100 }}
-                    whileInView={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 2.5 }}>
-                </span>
+        <footer className="overflow-hidden bg-ink text-white">
+            <div className="page pt-20 lg:pt-28">
+                <div className="flex flex-wrap justify-between gap-x-16 gap-y-12">
+                    <div>
+                        <a href={waLink(STUDIO_PHONE, t('wa.price'))} target="_blank" rel="noopener noreferrer" className="t-md font-semibold [font-stretch:62%] hover:underline hover:decoration-2 hover:underline-offset-8">
+                            {STUDIO_PHONE}
+                        </a>
+                        <p className="mt-2"><a href={`mailto:${EMAIL}`} className="link lead">{EMAIL}</a></p>
+                        <ul className="-ml-3 mt-6 flex">
+                            {social.map(({ href, label, icon: Icon }) => (
+                                <li key={href}>
+                                    <a href={href} target="_blank" rel="noopener noreferrer" aria-label={label} title={label} className="grid size-12 place-items-center text-xl hover:bg-white hover:text-ink">
+                                        <Icon aria-hidden="true" />
+                                    </a>
+                                </li>
+                            ))}
+                        </ul>
+                    </div>
+                    <ul className="grid content-start gap-x-12 gap-y-1 sm:grid-flow-col sm:grid-rows-3">
+                        {PAGES.map(({ to, key }) => <li key={to}><Go to={to} className="inline-block py-1.5 hover:underline">{t(key)}</Go></li>)}
+                        {!admin && !user && <li><Go to="/login" className="inline-block py-1.5 hover:underline">{t('nav.login')}</Go></li>}
+                        {admin && <li><Go to="/dashboard" className="inline-block py-1.5 hover:underline">{t('nav.dashboard')}</Go></li>}
+                    </ul>
+                </div>
 
-                {/* Ikon Sosial Media */}
-                <motion.div
-                    className="text-gray-200 space-x-5 flex justify-center items-center"
-                    initial={{ opacity: 0, y: 100 }}
-                    whileInView={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 3 }}>
-                        <a href="mailto:jibounlimited@gmail.com" className="flex items-center gap-2">
-                            <FaEnvelope className="cursor-pointer hover:text-firstcolor duration-300 text-2xl" />
-                        </a>
-                        <a href="https://www.instagram.com/jibounlimited/" target="_blank" rel="noopener noreferrer">
-                            <FaInstagram className="cursor-pointer hover:text-firstcolor duration-300 text-2xl" />
-                        </a>
-                        <a href="https://api.whatsapp.com/send?phone=6285810007180&text=Assalammualaikum%20JIBO%20HQ%20Mau%20Tanya%20Pricelist%20Kak%20Matursuwun&fbclid=PAZXh0bgNhZW0CMTEAAabryvcoqeCnCcQ87vd481BeReU_a87dKDAktmbsfz8dABF6wfX22dVmimM_aem_A-N__spNH158qE5B5Hdk0Q" target="_blank" rel="noopener noreferrer">
-                            <FaWhatsapp className="cursor-pointer hover:text-firstcolor duration-300 text-2xl" />
-                        </a>
-                        <a href="https://maps.app.goo.gl/ePz93wgHkY6dPWzc9" target="_blank" rel="noopener noreferrer" className="flex items-center gap-2">
-                            <FaMapMarkerAlt className="cursor-pointer hover:text-firstcolor duration-300 text-2xl" />
-                        </a>
-                </motion.div>
-            </motion.div>
-
-            {/* Copyright */}
-            <motion.div
-                initial={{ opacity: 0, y: 50 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                transition={{ duration: 3.5 }}
-            >
-                <p className="text-whitecolor text-xs text-center mt-10 opacity-50">
-                    Copyright &copy; 2025 Jibo Unlimited. All rights reserved.
-                </p>
-            </motion.div>
-        </div>
+                {/* Huruf logo masuk satu per satu, bergantian dari atas dan bawah, menyusuri kemiringannya sendiri */}
+                <svg ref={logoRef} viewBox="0 0 1280 205.8" role="img" aria-label="JIBO UNLIMITED" fill="currentColor" className={`giant mt-16 w-full lg:mt-24 ${seen ? 'is-in' : ''}`}>
+                    {LETTERS.map((d, i) => <path key={d} d={d} fillRule="evenodd" style={{ '--i': i, '--d': i % 2 ? -1 : 1 }} />)}
+                </svg>
+                <p className="py-8 text-sm text-smoke">{t('footer.rights', { year: new Date().getFullYear() })}</p>
+            </div>
+        </footer>
     );
 };
 

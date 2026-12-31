@@ -5,28 +5,25 @@ export default {
     "./src/**/*.{js,ts,jsx,tsx}",
   ],
   theme: {
-    screens: {
-      sm: '340px',
-      md: '540px',
-      lg: '768px',
-      xl: '1180px',
-    },
     extend: {
+      // Situsnya hitam-putih seperti logonya. Warna datang dari foto.
       colors: {
-        bgprimary: "#f7f8f9",
-        primary: "#222222",
-        accent: "34495E",
-        whitecolor: "#ffffff",
-        firstcolor: "#ff6600",
-        secondcolor: "#333333",
-        graycolor: "#cccccc",
-        firstcolor: "#A02334",
-        secondcolor: "#000",
-        secondcolorlight: "#0c0c0c",
-        whitecolor: "#FFF",
-        blackcolor: "#000",
-        graycolor: "#C4C4C450",
-        paragraphcolor: "#000000B3",
+        ink: '#000000',
+        ash: '#f0f0f0',      // latar abu muda
+        line: '#d4d4d4',     // garis di latar putih
+        muted: '#5f5f5f',    // teks sekunder di latar putih
+        smoke: '#a3a3a3',    // teks sekunder di latar hitam
+        danger: '#c4121a',   // hanya untuk pesan salah dan tombol hapus
+      },
+      fontFamily: {
+        sans: ['"Archivo Variable"', 'Arial', 'sans-serif'],
+      },
+      maxWidth: {
+        page: '100rem',
+      },
+      transitionTimingFunction: {
+        wipe: 'cubic-bezier(0.76, 0, 0.16, 1)',
+        out: 'cubic-bezier(0.16, 1, 0.3, 1)',
       },
     },
   },

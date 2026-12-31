@@ -1,4 +1,3 @@
-import React from "react";
 import { useSelector } from "react-redux";
 import { Navigate, useLocation } from "react-router-dom";
 
@@ -10,7 +9,7 @@ const PrivateRouter = ({ children }) => {
         return children; // Berikan akses jika admin valid
     }
 
-    return <Navigate to="/login" state={{ from: location }} replace />;
+    return <Navigate to="/login" state={{ from: location.pathname }} replace />;
 };
 
 export default PrivateRouter;
