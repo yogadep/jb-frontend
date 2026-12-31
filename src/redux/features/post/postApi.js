@@ -1,60 +1,32 @@
-import { createApi, fetchBaseQuery } from '@reduxjs/toolkit/query/react';
-
-const isDevelopment = import.meta.env.VITE_ENV === 'development';
-
-const baseUrl = isDevelopment
-  ? 'http://localhost:3000'
-  : 'https://jb-backend.vercel.app';
-
-console.log('Environment:', import.meta.env.VITE_ENV); // Log environment
-console.log('Base URL:', baseUrl); // Log base URL
+import { createApi } from '@reduxjs/toolkit/query/react';
+import { newestFirst } from '../../../utility/newestFirst.js';
+import { baseQuery } from '../../baseQuery';
 
 export const postApi = createApi({
     reducerPath: 'postApi',
-    baseQuery: fetchBaseQuery({
-        // baseUrl: BASE_URL,
-        baseUrl,
-        prepareHeaders: (headers, { getState }) => {
-            const token = getState().auth.token;
-            if (token) {
-                headers.set('authorization', `Bearer ${token}`);
-            }
-            return headers;
-        },
-    }),
-    // ... rest of the code stays the same
+    baseQuery,
     tagTypes: ['Posts'],
     endpoints: (builder) => ({
         fetchGetAllPosts: builder.query({
             query: () => '/posts',
+            transformResponse: ({ posts }) => ({ posts: newestFirst(posts) }),
             providesTags: ['Posts'],
         }),
         fetchGetPostById: builder.query({
             query: (id) => `/posts/${id}`,
+            providesTags: ['Posts'],
         }),
+        // `body` berupa FormData karena ada upload foto
         createPost: builder.mutation({
-            query: (newPost) => ({
-                url: '/posts',
-                method: 'POST',
-                body: newPost,
-                formData: true, // Menandakan penggunaan form data (karena ada upload file)
-            }),
+            query: (body) => ({ url: '/posts', method: 'POST', body }),
             invalidatesTags: ['Posts'],
         }),
         updatePost: builder.mutation({
-            query: ({ id, updatedPost }) => ({
-                url: `/posts/${id}`,
-                method: 'PUT',
-                body: updatedPost,
-                formData: true, // Menandakan penggunaan form data (karena ada upload file)
-            }),
+            query: ({ id, body }) => ({ url: `/posts/${id}`, method: 'PUT', body }),
             invalidatesTags: ['Posts'],
         }),
         deletePost: builder.mutation({
-            query: (id) => ({
-                url: `/posts/${id}`,
-                method: 'DELETE',
-            }),
+            query: (id) => ({ url: `/posts/${id}`, method: 'DELETE' }),
             invalidatesTags: ['Posts'],
         }),
     }),

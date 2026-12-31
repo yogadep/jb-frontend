@@ -29,11 +29,19 @@ export default [
       ...react.configs['jsx-runtime'].rules,
       ...reactHooks.configs.recommended.rules,
       'react/jsx-no-target-blank': 'off',
+      'react/prop-types': 'off',
+      // React 18 meneruskan atribut ini hanya kalau ditulis huruf kecil
+      'react/no-unknown-property': ['error', { ignore: ['fetchpriority', 'inert'] }],
       'react-refresh/only-export-components': [
         'warn',
         { allowConstantExport: true },
       ],
-      'no-unused-vars': 'false',
+      'no-unused-vars': 'warn',
     },
+  },
+  {
+    // Dijalankan Node, bukan browser
+    files: ['*.config.js', 'test/**/*.js'],
+    languageOptions: { globals: globals.node },
   },
 ]

@@ -1,112 +1,60 @@
-import { createApi, fetchBaseQuery } from "@reduxjs/toolkit/query/react";
-
-const isDevelopment = import.meta.env.VITE_ENV === 'development';
-
-const baseUrl = isDevelopment
-  ? 'http://localhost:3000'
-  : 'https://jb-backend.vercel.app';
-
-console.log('Environment:', import.meta.env.VITE_ENV); // Log environment
-console.log('Base URL:', baseUrl); // Log base URL
+import { createApi } from "@reduxjs/toolkit/query/react";
+import { baseQuery } from "../../baseQuery";
 
 const baseApi = createApi({
     reducerPath: 'baseApi',
-    baseQuery: fetchBaseQuery({
-        // baseUrl: import.meta.env.VITE_API_URL || "http://localhost:3000",
-        baseUrl,
-        credentials: 'include',
-    }),
-    
+    baseQuery,
+    tagTypes: ['Admins', 'Users'],
     endpoints: (builder) => ({
-        // Login
         login: builder.mutation({
-            query: (credentials) => ({
-                url: '/auth',
-                method: 'POST',
-                body: credentials,
-            }),
-        }),
-
-        // Logout
-        logout: builder.mutation({
-            query: () => ({
-                url: '/logout',
-                method: 'POST',
-                credentials: 'include',
-                headers: {
-                    Authorization: `Bearer ${localStorage.getItem('token')}`, // ambil token dari localStorage
-                },
-            }),
+            query: (credentials) => ({ url: '/auth', method: 'POST', body: credentials }),
         }),
 
         // Admin endpoints
         getAdmins: builder.query({
             query: () => '/admin',
-        }),
-        getAdmin: builder.query({
-            query: (id) => `/admin/${id}`,
+            providesTags: ['Admins'],
         }),
         createAdmin: builder.mutation({
-            query: (newAdmin) => ({
-                url: '/admin',
-                method: 'POST',
-                body: newAdmin,
-            }),
+            query: (body) => ({ url: '/admin', method: 'POST', body }),
+            invalidatesTags: ['Admins'],
         }),
         updateAdmin: builder.mutation({
-            query: ({ id, ...updateData }) => ({
-                url: `/admin/${id}`,
-                method: 'PUT',
-                body: updateData,
-            }),
+            query: ({ id, ...body }) => ({ url: `/admin/${id}`, method: 'PUT', body }),
+            invalidatesTags: ['Admins'],
         }),
         deleteAdmin: builder.mutation({
-            query: (id) => ({
-                url: `/admin/${id}`,
-                method: 'DELETE',
-            }),
+            query: (id) => ({ url: `/admin/${id}`, method: 'DELETE' }),
+            invalidatesTags: ['Admins'],
         }),
 
         // User endpoints
         getUsers: builder.query({
             query: () => '/user',
-        }),
-        getUser: builder.query({
-            query: (id) => `/user/${id}`,
+            providesTags: ['Users'],
         }),
         createUser: builder.mutation({
-            query: (newUser) => ({
-                url: '/user',
-                method: 'POST',
-                body: newUser,
-            }),
+            query: (body) => ({ url: '/user', method: 'POST', body }),
+            invalidatesTags: ['Users'],
         }),
         updateUser: builder.mutation({
-            query: ({ id, ...updateData }) => ({
-                url: `/user/${id}`,
-                method: 'PUT',
-                body: updateData,
-            }),
+            query: ({ id, ...body }) => ({ url: `/user/${id}`, method: 'PUT', body }),
+            invalidatesTags: ['Users'],
         }),
         deleteUser: builder.mutation({
-            query: (id) => ({
-                url: `/user/${id}`,
-                method: 'DELETE',
-            }),
+            query: (id) => ({ url: `/user/${id}`, method: 'DELETE' }),
+            invalidatesTags: ['Users'],
         }),
     }),
 });
 
 export const {
     useLoginMutation,
-    useLogoutMutation,
     useGetAdminsQuery,
-    useGetAdminQuery,
     useCreateAdminMutation,
     useUpdateAdminMutation,
     useDeleteAdminMutation,
     useGetUsersQuery,
-    useGetUserQuery,
     useCreateUserMutation,
     useUpdateUserMutation,
     useDeleteUserMutation,
